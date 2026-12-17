@@ -56,12 +56,12 @@
     name:
       - curl
     state: present
-  when: add_repository_key is failed and docker_add_repo | bool
+  when: add_repository_key is failed and docker_add_repo | bool and docker_add_repository_key
 
 - name: Add Docker apt key (alternative for older systems without SNI).
   ansible.builtin.shell: >
     curl -sSL {{ docker_apt_gpg_key }} | apt-key add -
-  when: add_repository_key is failed and docker_add_repo | bool
+  when: add_repository_key is failed and docker_add_repo | bool and docker_add_repository_key
 
 - name: Add Docker repository.
   ansible.builtin.apt_repository:
