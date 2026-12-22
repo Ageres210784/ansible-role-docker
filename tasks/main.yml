@@ -46,6 +46,12 @@
   tags: always
   when: docker_log_driver == "json-file"
 
+- name: docker_daemon | Override default daemon with docker_daemon_options
+  ansible.builtin.set_fact:
+    docker_daemon: "{{ docker_daemon | combine(docker_daemon_options, recursive=True) }}"
+  tags: always
+  when: docker_daemon_options.keys() | length > 0
+
 - name: Create daemon.json
   ansible.builtin.template:
     src: etc/docker/daemon.json.j2
@@ -88,14 +94,6 @@
   notify: restart docker
   ignore_errors: "{{ ansible_check_mode }}"
   when: "docker_install_compose_plugin | bool and ansible_version.full is version_compare('2.12', '>=') and ansible_facts['os_family'] in ['RedHat', 'Debian']"
-
-- name: Configure Docker daemon options.
-  ansible.builtin.copy:
-    content: "{{ docker_daemon_options | to_nice_json }}"
-    dest: /etc/docker/daemon.json
-    mode: 0644
-  when: docker_daemon_options.keys() | length > 0
-  notify: restart docker
 
 - name: Change remote port in service
   community.general.ini_file:
