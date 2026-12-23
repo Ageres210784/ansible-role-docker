@@ -31,11 +31,10 @@
     - swarm
 
 - name: Check limit if there's a manager
-  ansible.builtin.debug:
-    msg: For configuring the sworm you should add any manager to limit
+  ansible.builtin.assert:
+    that: swarm_manager_hostname is defined
+    fail_msg: For configuring the swarm you should add any manager to limit
   run_once: true
-  failed_when: true
-  when: swarm_manager_hostname is not defined
   tags:
     - swarm
 
