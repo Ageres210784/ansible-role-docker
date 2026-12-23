@@ -24,7 +24,7 @@
     name: docker
     state: present
     gid: "{{ docker_group_id }}"
-  when: docker_service_group
+  when: docker_service_group | bool
 
 - name: Creating /etc/docker
   ansible.builtin.file:
