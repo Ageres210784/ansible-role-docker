@@ -59,8 +59,22 @@
   when: add_repository_key is failed and docker_add_repo | bool and docker_add_repository_key
 
 - name: Add Docker apt key (alternative for older systems without SNI).
-  ansible.builtin.shell: >
-    curl -sSL {{ docker_apt_gpg_key }} | apt-key add -
+  ansible.builtin.shell: |
+    set -euo pipefail
+
+    before="$(apt-key finger 2>/dev/null)"
+
+    curl -fsSL {{ docker_apt_gpg_key | quote }} | apt-key add -
+
+    after="$(apt-key finger 2>/dev/null)"
+
+    if [ "$before" != "$after" ]; then
+      echo "DOCKER_APT_KEY_CHANGED"
+    fi
+  args:
+    executable: /bin/bash
+  register: apt_key_add_result
+  changed_when: "'DOCKER_APT_KEY_CHANGED' in apt_key_add_result.stdout"
   when: add_repository_key is failed and docker_add_repo | bool and docker_add_repository_key
 
 - name: Add Docker repository.
