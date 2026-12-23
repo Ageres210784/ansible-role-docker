@@ -118,10 +118,6 @@
 - name: Ensure handlers are notified now to avoid firewall conflicts.
   ansible.builtin.meta: flush_handlers
 
-- name: Include task docker-compose.yml
-  ansible.builtin.include_tasks: docker-compose.yml
-  when: docker_install_compose | bool
-
 - name: Get docker group info using getent.
   ansible.builtin.getent:
     database: group
